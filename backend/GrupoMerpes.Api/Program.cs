@@ -30,16 +30,10 @@ builder.Services.AddSwaggerGen(options =>
         In = ParameterLocation.Header,
         Description = "Pegar unicamente el token JWT (sin el prefijo 'Bearer ', Swagger lo agrega solo)."
     });
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
-            },
-            Array.Empty<string>()
-        }
-    });
+    // A proposito NO se usa AddSecurityRequirement aqui (eso marcaria TODOS los
+    // endpoints como protegidos, incluyendo el catalogo publico). El filtro decide
+    // por operacion, mirando si el endpoint tiene [Authorize] de verdad.
+    options.OperationFilter<AuthorizeCheckOperationFilter>();
 });
 
 // La connection string nunca esta hardcodeada: viene de appsettings (dev local) o de
@@ -58,6 +52,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+// --- Catalogo de productos ---
+builder.Services.AddScoped<IProductService, ProductService>();
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 
