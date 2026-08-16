@@ -1,17 +1,14 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 
 import { PointsPage } from './points.page';
 import { PointsPageRoutingModule } from './points-routing.module';
+import { SharedModule } from '../../shared/shared.module';
 
-/**
- * Placeholder: el modulo de dominio puro (points-rules.config.ts,
- * points-calculator.ts, ver Fase H del Blueprint) llega en su propia etapa, sin
- * dependencias de Angular en la logica de calculo.
- */
 @NgModule({
-  imports: [CommonModule, IonicModule, PointsPageRoutingModule],
+  imports: [CommonModule, ReactiveFormsModule, IonicModule, SharedModule, PointsPageRoutingModule],
   declarations: [PointsPage],
 })
 export class PointsPageModule {}

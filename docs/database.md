@@ -61,7 +61,9 @@ Ambos `Restrict` se verificaron manualmente contra PostgreSQL real (ver Stage 2 
 
 ## Decisión documentada: DEC-01 (regla de puntos, no de base de datos)
 
-Nota aclaratoria sin relación con el esquema de esta etapa, pero registrada aquí porque el candidato pidió explícitamente que quedara documentada de forma visible: el PDF original de la prueba dice literalmente *"-999 productos vendidos = 100 puntos"* en la escala de puntos por unidades. Se adoptó **0 puntos** como interpretación técnica (consistente con el patrón de la escala en pesos, donde el tramo más bajo sí otorga 0). La regla vive en `mobile/src/app/features/performance/domain/points-rules.config.ts` (Stage de frontend) como un valor de configuración explícitamente comentado — cambiar a "100" para respetar el PDF literal es una edición de una línea, no un cambio de código.
+Nota aclaratoria sin relación con el esquema de esta etapa, pero registrada aquí porque el candidato pidió explícitamente que quedara documentada de forma visible: el PDF original de la prueba dice literalmente *"-999 productos vendidos = 100 puntos"* en la escala de puntos por unidades. Se adoptó **0 puntos** como interpretación técnica (consistente con el patrón de la escala en pesos, donde el tramo más bajo sí otorga 0). La regla vive en `mobile/src/app/features/points/domain/points-rules.config.ts` (implementada en Stage 10 — ver `docs/frontend-points.md`) como un valor de configuración explícitamente comentado — cambiar a "100" para respetar el PDF literal es una edición de una línea, no un cambio de código.
+
+> **Corrección (Stage 10):** esta nota originalmente decía `features/performance/...`, siguiendo el nombre de carpeta que usaba el blueprint inicial. El nombre real adoptado desde Stage 6 en adelante es `features/points/` (así lo pidió explícitamente cada etapa de frontend). Se corrigió la ruta aquí para que coincida con el código real — ver `docs/frontend-points.md` para el detalle completo de la implementación.
 
 ## Connection strings — nunca hardcodeadas
 

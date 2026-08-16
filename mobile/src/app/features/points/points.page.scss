@@ -1,23 +1,70 @@
-.placeholder {
+.intro {
+  color: var(--ion-color-medium);
+  margin: 0 0 16px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+ion-item {
+  --border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+ion-button[type='submit'] {
+  min-height: 48px;
+}
+
+.result {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ion-color-light-shade);
+
+  h2 {
+    margin: 0 0 8px;
+  }
+}
+
+.result.empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  min-height: 70vh;
+  padding: 24px 0;
 
   ion-icon {
-    font-size: 64px;
+    font-size: 48px;
     color: var(--ion-color-medium);
-    margin-bottom: 12px;
-  }
-
-  h2 {
-    margin: 0 0 4px;
+    margin-bottom: 8px;
   }
 
   p {
     color: var(--ion-color-medium);
     margin: 0;
+  }
+}
+
+.breakdown {
+  margin-bottom: 12px;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 1.1rem;
+  padding: 4px 0;
+
+  strong {
+    color: var(--ion-color-dark);
+  }
+
+  &.value strong {
+    color: var(--ion-color-primary);
+    font-size: 1.3rem;
   }
 }

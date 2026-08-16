@@ -1,11 +1,91 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>Puntos</ion-title>
+    <ion-title>Simulador de puntos</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="ion-padding placeholder">
-  <ion-icon name="trophy-outline"></ion-icon>
-  <h2>Simulador de puntos</h2>
-  <p>Próximamente.</p>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <p class="intro">
+    Ingresa cuánto llevas ejecutado de tu cuota trimestral y cuántas unidades has vendido para simular los
+    puntos que ganarías.
+  </p>
+
+  <form [formGroup]="form" (ngSubmit)="calculate()" novalidate>
+    <ion-item [class.ion-invalid]="revenueExecuted.invalid && revenueExecuted.touched" [class.ion-touched]="revenueExecuted.touched">
+      <ion-label position="stacked">Cuota ejecutada en pesos (de $11.000.000)</ion-label>
+      <ion-input
+        type="number"
+        inputmode="decimal"
+        formControlName="revenueExecuted"
+        placeholder="Ej. 6000000"
+        aria-label="Cuota ejecutada en pesos"
+      ></ion-input>
+      <ion-note slot="error" *ngIf="revenueExecuted.touched && revenueExecuted.hasError('required')">
+        Ingresa el valor ejecutado.
+      </ion-note>
+      <ion-note slot="error" *ngIf="revenueExecuted.touched && revenueExecuted.hasError('min')">
+        No puede ser negativo.
+      </ion-note>
+    </ion-item>
+
+    <ion-item [class.ion-invalid]="unitsSold.invalid && unitsSold.touched" [class.ion-touched]="unitsSold.touched">
+      <ion-label position="stacked">Unidades vendidas (de 6.000)</ion-label>
+      <ion-input
+        type="number"
+        inputmode="numeric"
+        formControlName="unitsSold"
+        placeholder="Ej. 3500"
+        aria-label="Unidades vendidas"
+      ></ion-input>
+      <ion-note slot="error" *ngIf="unitsSold.touched && unitsSold.hasError('required')">
+        Ingresa las unidades vendidas.
+      </ion-note>
+      <ion-note slot="error" *ngIf="unitsSold.touched && unitsSold.hasError('min')">
+        No puede ser negativo.
+      </ion-note>
+    </ion-item>
+
+    <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="form.invalid">
+      Calcular puntos
+    </ion-button>
+    <ion-button expand="block" fill="clear" type="button" (click)="reset()" *ngIf="result">
+      Reiniciar
+    </ion-button>
+  </form>
+
+  <div class="result" *ngIf="result">
+    <h2>Resultado</h2>
+
+    <ion-list class="breakdown" lines="full">
+      <ion-item>
+        <ion-label>
+          <h3>Cumplimiento en pesos</h3>
+          <p>{{ result.revenuePercent | number: '1.0-1' }}% de la cuota</p>
+        </ion-label>
+        <ion-note slot="end">{{ result.revenuePoints }} pts</ion-note>
+      </ion-item>
+
+      <ion-item>
+        <ion-label>
+          <h3>Cumplimiento en unidades</h3>
+          <p>{{ result.unitsPercent | number: '1.0-1' }}% de la cuota</p>
+        </ion-label>
+        <ion-note slot="end">{{ result.unitsPoints }} pts</ion-note>
+      </ion-item>
+    </ion-list>
+
+    <div class="total-row">
+      <span>Total de puntos</span>
+      <strong>{{ result.totalPoints }} pts</strong>
+    </div>
+    <div class="total-row value">
+      <span>Valor equivalente</span>
+      <strong>{{ result.totalValueCOP | copCurrency }}</strong>
+    </div>
+  </div>
+
+  <div class="result empty" *ngIf="!result">
+    <ion-icon name="trophy-outline"></ion-icon>
+    <p>Aún no has calculado tus puntos.</p>
+  </div>
 </ion-content>
