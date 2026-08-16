@@ -56,6 +56,9 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 // --- Catalogo de productos ---
 builder.Services.AddScoped<IProductService, ProductService>();
 
+// --- Pedidos ---
+builder.Services.AddScoped<IOrderService, OrderService>();
+
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 
 var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()

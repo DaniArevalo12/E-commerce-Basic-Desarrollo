@@ -1,4 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
 using GrupoMerpes.Api.Dtos.Auth;
 using GrupoMerpes.Api.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -82,13 +81,13 @@ public class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Me()
     {
-        var userIdClaim = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-        if (userIdClaim is null || !Guid.TryParse(userIdClaim, out var userId))
+        var userId = User.GetUserId();
+        if (userId is null)
         {
             return Unauthorized();
         }
 
-        var user = await _authService.GetByIdAsync(userId);
+        var user = await _authService.GetByIdAsync(userId.Value);
         if (user is null)
         {
             return Unauthorized();
