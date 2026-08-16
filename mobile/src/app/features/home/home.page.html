@@ -6,6 +6,11 @@
 
 <ion-content [fullscreen]="true" class="ion-padding">
   <div class="hero">
+    <p class="greeting" *ngIf="currentUser$ | async as user">
+      Hola, {{ user.name }}
+      <button type="button" class="logout-link" (click)="logout()">Cerrar sesión</button>
+    </p>
+
     <h1>Merpes Shop</h1>
     <p>Compra fácil, rápida y segura.</p>
     <ion-button expand="block" routerLink="/products">Ver productos</ion-button>

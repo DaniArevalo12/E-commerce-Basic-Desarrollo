@@ -1,0 +1,38 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+ion-item {
+  --border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.form-error {
+  display: block;
+  margin: 4px 4px 0;
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+}
+
+ion-button[type='submit'] {
+  min-height: 48px;
+}
+
+.switch-link {
+  text-align: center;
+  margin-top: 24px;
+  color: var(--ion-color-medium);
+
+  a {
+    color: var(--ion-color-primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
+}
