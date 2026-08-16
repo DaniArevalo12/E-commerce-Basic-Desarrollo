@@ -22,12 +22,14 @@ const routes: Routes = [
     loadChildren: () => import('./features/products/products.module').then((m) => m.ProductsPageModule),
   },
   {
+    // Protegida: el blueprint liga el login especificamente al carrito (ver
+    // docs/architecture.md) - agregar productos al catalogo no exige sesion,
+    // pero entrar a /cart si. products y auth se dejan explicitamente publicas.
     path: 'cart',
+    canActivate: [authGuard],
     loadChildren: () => import('./features/cart/cart.module').then((m) => m.CartPageModule),
   },
   {
-    // Protegida: requiere sesion (ver core/guards/auth.guard.ts). products y auth
-    // se dejan explicitamente publicas -no se protegen "por si acaso".
     path: 'orders',
     canActivate: [authGuard],
     loadChildren: () => import('./features/orders/orders.module').then((m) => m.OrdersPageModule),

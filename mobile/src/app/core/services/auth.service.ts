@@ -5,6 +5,7 @@ import { map, tap } from 'rxjs/operators';
 
 import { ApiService } from './api.service';
 import { TokenStorageService } from './token-storage.service';
+import { CartService } from './cart.service';
 import { AuthResponse, LoginRequest, RegisterRequest, UserResponse } from '../models/auth.model';
 
 /**
@@ -32,6 +33,7 @@ export class AuthService {
   constructor(
     private readonly api: ApiService,
     private readonly tokenStorage: TokenStorageService,
+    private readonly cartService: CartService,
   ) {}
 
   register(request: RegisterRequest): Observable<AuthResponse> {
@@ -54,6 +56,13 @@ export class AuthService {
     await this.tokenStorage.removeToken();
     this.currentUserSubject.next(null);
     this.authStatusSubject.next('unauthenticated');
+
+    // Problema heredado corregido en Stage 9: sin esto, el carrito (estado en
+    // memoria compartido a nivel de app, ver CartService) sobrevivia al logout.
+    // En el mismo dispositivo, un Usuario B que iniciara sesion despues veria el
+    // carrito que dejo el Usuario A -un carrito es personal, no debe persistir
+    // entre sesiones de distintos usuarios.
+    this.cartService.clear();
   }
 
   me(): Observable<UserResponse> {

@@ -8,6 +8,12 @@ const routes: Routes = [
     path: '',
     component: OrdersPage,
   },
+  {
+    // Confirmacion de compra tras el checkout (Stage 9) - ver
+    // CartPage.checkout(), que navega aqui con el id del pedido recien creado.
+    path: ':id',
+    component: OrdersPage,
+  },
 ];
 
 @NgModule({

@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ToastController } from '@ionic/angular';
 
 import { ProductService } from '../../core/services/product.service';
+import { CartService } from '../../core/services/cart.service';
 import { Product } from '../../core/models/product.model';
 import { mapApiError } from '../../shared/utils/api-error.util';
 
@@ -18,7 +20,11 @@ export class ProductsPage implements OnInit {
   products: Product[] = [];
   errorMessage = '';
 
-  constructor(private readonly productService: ProductService) {}
+  constructor(
+    private readonly productService: ProductService,
+    private readonly cartService: CartService,
+    private readonly toastController: ToastController,
+  ) {}
 
   ngOnInit(): void {
     this.loadProducts();
@@ -38,5 +44,17 @@ export class ProductsPage implements OnInit {
         this.state = 'error';
       },
     });
+  }
+
+  async addToCart(product: Product): Promise<void> {
+    this.cartService.addProduct(product);
+
+    const toast = await this.toastController.create({
+      message: `${product.name} se agregó al carrito.`,
+      duration: 1600,
+      color: 'success',
+      position: 'bottom',
+    });
+    await toast.present();
   }
 }

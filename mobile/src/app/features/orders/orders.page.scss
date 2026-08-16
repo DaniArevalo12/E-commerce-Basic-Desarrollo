@@ -21,3 +21,21 @@
     margin: 0;
   }
 }
+
+.order-items {
+  align-self: stretch;
+  width: 100%;
+  max-width: 480px;
+  margin: 16px auto 0;
+  text-align: left;
+}
+
+.order-total {
+  margin-top: 16px;
+  font-size: 1.1rem;
+  color: var(--ion-color-dark);
+
+  strong {
+    color: var(--ion-color-primary);
+  }
+}

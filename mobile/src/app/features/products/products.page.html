@@ -32,6 +32,10 @@
           <ion-card-content>
             <p class="description">{{ product.description }}</p>
             <p class="price">{{ product.price | copCurrency }}</p>
+            <ion-button expand="block" (click)="addToCart(product)">
+              <ion-icon slot="start" name="cart-outline"></ion-icon>
+              Agregar al carrito
+            </ion-button>
           </ion-card-content>
         </ion-card>
       </ion-col>

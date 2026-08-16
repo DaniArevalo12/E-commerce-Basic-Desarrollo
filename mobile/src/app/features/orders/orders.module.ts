@@ -4,10 +4,10 @@ import { IonicModule } from '@ionic/angular';
 
 import { OrdersPage } from './orders.page';
 import { OrdersPageRoutingModule } from './orders-routing.module';
+import { SharedModule } from '../../shared/shared.module';
 
-/** Placeholder: consumo real de GET /api/orders/{id} llega con el flujo de checkout. */
 @NgModule({
-  imports: [CommonModule, IonicModule, OrdersPageRoutingModule],
+  imports: [CommonModule, IonicModule, SharedModule, OrdersPageRoutingModule],
   declarations: [OrdersPage],
 })
 export class OrdersPageModule {}

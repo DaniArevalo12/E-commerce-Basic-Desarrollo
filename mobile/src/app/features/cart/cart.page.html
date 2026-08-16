@@ -1,11 +1,78 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Carrito</ion-title>
+    <ion-buttons slot="end" *ngIf="(items$ | async)?.length">
+      <ion-button (click)="clear()">Vaciar</ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="ion-padding placeholder">
-  <ion-icon name="cart-outline"></ion-icon>
-  <h2>Carrito de compras</h2>
-  <p>Próximamente.</p>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ng-container *ngIf="items$ | async as items">
+    <div class="state-message" *ngIf="items.length === 0">
+      <ion-icon name="cart-outline"></ion-icon>
+      <p>Tu carrito está vacío.</p>
+      <ion-button routerLink="/products">Ver catálogo</ion-button>
+    </div>
+
+    <ion-list *ngIf="items.length > 0" lines="full">
+      <ion-item *ngFor="let item of items">
+        <img slot="start" class="thumb" [src]="item.product.imageUrl" [alt]="item.product.name" />
+        <ion-label class="ion-text-wrap">
+          <h2>{{ item.product.name }}</h2>
+          <p>{{ item.product.price | copCurrency }} c/u</p>
+          <p class="line-subtotal">{{ item.quantity * item.product.price | copCurrency }}</p>
+        </ion-label>
+
+        <div class="qty-controls" slot="end">
+          <ion-button
+            fill="clear"
+            size="small"
+            (click)="decrement(item.product.id)"
+            [attr.aria-label]="'Disminuir cantidad de ' + item.product.name"
+          >
+            <ion-icon slot="icon-only" name="remove-circle-outline"></ion-icon>
+          </ion-button>
+
+          <span class="qty" aria-live="polite">{{ item.quantity }}</span>
+
+          <ion-button
+            fill="clear"
+            size="small"
+            (click)="increment(item.product.id)"
+            [attr.aria-label]="'Aumentar cantidad de ' + item.product.name"
+          >
+            <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+          </ion-button>
+
+          <ion-button
+            fill="clear"
+            size="small"
+            color="danger"
+            (click)="remove(item.product.id)"
+            [attr.aria-label]="'Eliminar ' + item.product.name + ' del carrito'"
+          >
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+    </ion-list>
+
+    <div class="summary" *ngIf="items.length > 0">
+      <div class="total-row">
+        <span>Total</span>
+        <strong>{{ total$ | async | copCurrency }}</strong>
+      </div>
+
+      <ion-text color="danger" class="form-error" *ngIf="checkoutState === 'error'">
+        <p role="alert">{{ errorMessage }}</p>
+      </ion-text>
+
+      <ion-button expand="block" (click)="checkout()" [disabled]="checkoutState === 'submitting'">
+        <ion-spinner *ngIf="checkoutState === 'submitting'" name="crescent" slot="start"></ion-spinner>
+        <span *ngIf="checkoutState !== 'submitting'">Finalizar compra</span>
+        <span *ngIf="checkoutState === 'submitting'">Procesando…</span>
+      </ion-button>
+    </div>
+  </ng-container>
 </ion-content>

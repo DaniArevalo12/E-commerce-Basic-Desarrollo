@@ -3,6 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 
 import { AuthService } from './auth.service';
 import { TokenStorageService } from './token-storage.service';
+import { CartService } from './cart.service';
 import { environment } from '../../../environments/environment';
 import { AuthResponse, UserResponse } from '../models/auth.model';
 
@@ -10,6 +11,7 @@ describe('AuthService', () => {
   let service: AuthService;
   let httpMock: HttpTestingController;
   let tokenStorageSpy: jasmine.SpyObj<TokenStorageService>;
+  let cartServiceSpy: jasmine.SpyObj<CartService>;
 
   const user: UserResponse = { id: '1', name: 'Ana Compradora', email: 'ana@merpes.test' };
   const authResponse: AuthResponse = { token: 'header.payload.signature', expiresAt: '2099-01-01T00:00:00Z', user };
@@ -25,9 +27,14 @@ describe('AuthService', () => {
     tokenStorageSpy.removeToken.and.resolveTo();
     tokenStorageSpy.saveToken.and.resolveTo();
 
+    cartServiceSpy = jasmine.createSpyObj<CartService>('CartService', ['clear']);
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [{ provide: TokenStorageService, useValue: tokenStorageSpy }],
+      providers: [
+        { provide: TokenStorageService, useValue: tokenStorageSpy },
+        { provide: CartService, useValue: cartServiceSpy },
+      ],
     });
 
     service = TestBed.inject(AuthService);
@@ -61,12 +68,16 @@ describe('AuthService', () => {
     expect(tokenStorageSpy.saveToken).not.toHaveBeenCalled();
   });
 
-  it('logout elimina el token y limpia el usuario actual', async () => {
+  it('logout elimina el token, limpia el usuario actual y VACIA el carrito', async () => {
     await service.logout();
 
     expect(tokenStorageSpy.removeToken).toHaveBeenCalled();
     service.currentUser$.subscribe((current) => expect(current).toBeNull());
     service.authStatus$.subscribe((status) => expect(status).toBe('unauthenticated'));
+    // Problema heredado corregido en Stage 9: sin esto, el carrito de un usuario
+    // sobreviviria al logout y quedaria visible para el siguiente usuario que
+    // inicie sesion en el mismo dispositivo.
+    expect(cartServiceSpy.clear).toHaveBeenCalled();
   });
 
   it('restoreSession: GET /me exitoso deja la sesion autenticada', async () => {

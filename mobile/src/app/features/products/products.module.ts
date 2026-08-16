@@ -4,10 +4,10 @@ import { IonicModule } from '@ionic/angular';
 
 import { ProductsPage } from './products.page';
 import { ProductsPageRoutingModule } from './products-routing.module';
-import { CopCurrencyPipe } from '../../shared/pipes/cop-currency.pipe';
+import { SharedModule } from '../../shared/shared.module';
 
 @NgModule({
-  imports: [CommonModule, IonicModule, ProductsPageRoutingModule],
-  declarations: [ProductsPage, CopCurrencyPipe],
+  imports: [CommonModule, IonicModule, SharedModule, ProductsPageRoutingModule],
+  declarations: [ProductsPage],
 })
 export class ProductsPageModule {}

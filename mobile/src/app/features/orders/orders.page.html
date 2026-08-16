@@ -5,7 +5,39 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding placeholder">
-  <ion-icon name="receipt-outline"></ion-icon>
-  <h2>Confirmación de compra</h2>
-  <p>Próximamente.</p>
+  <ng-container [ngSwitch]="state">
+    <ng-container *ngSwitchCase="'none'">
+      <ion-icon name="receipt-outline"></ion-icon>
+      <h2>Pedidos</h2>
+      <p>No has seleccionado ningún pedido.</p>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'loading'">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando pedido…</p>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'error'">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p role="alert">{{ errorMessage }}</p>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'success'">
+      <ion-icon name="checkmark-circle-outline" color="success"></ion-icon>
+      <h2>¡Compra exitosa!</h2>
+      <p>Pedido confirmado el {{ order?.createdAtUtc | date: 'medium' }}</p>
+
+      <ion-list class="order-items">
+        <ion-item *ngFor="let item of order?.items">
+          <ion-label>
+            <h3>{{ item.productName }}</h3>
+            <p>{{ item.quantity }} × {{ item.unitPrice | copCurrency }}</p>
+          </ion-label>
+          <ion-note slot="end">{{ item.subtotal | copCurrency }}</ion-note>
+        </ion-item>
+      </ion-list>
+
+      <p class="order-total">Total: <strong>{{ order?.total | copCurrency }}</strong></p>
+    </ng-container>
+  </ng-container>
 </ion-content>
