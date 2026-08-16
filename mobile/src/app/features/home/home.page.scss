@@ -1,0 +1,24 @@
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 70vh;
+  gap: 12px;
+
+  h1 {
+    font-size: 1.8rem;
+    margin: 0;
+  }
+
+  p {
+    color: var(--ion-color-medium);
+    margin: 0 0 12px;
+  }
+
+  ion-button {
+    width: 100%;
+    max-width: 320px;
+  }
+}

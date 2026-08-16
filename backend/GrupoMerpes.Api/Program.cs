@@ -96,6 +96,30 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+// --- CORS ---
+// Orígenes explícitos leídos de configuración (Cors:AllowedOrigins), nunca
+// AllowAnyOrigin(). En desarrollo (appsettings.Development.json) se permiten los
+// puertos por defecto de "ionic serve" (8100) y "ng serve" (4200) -el frontend
+// (Stage 6) todavía no hace ninguna petición HTTP real, pero la política queda
+// lista para cuando la use (Stage 7 en adelante). Producción debe definir sus
+// propios orígenes vía Cors__AllowedOrigins (env var), nunca heredar los de dev.
+const string FrontendCorsPolicy = "Frontend";
+var corsAllowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(FrontendCorsPolicy, policy =>
+    {
+        if (corsAllowedOrigins.Length > 0)
+        {
+            policy.WithOrigins(corsAllowedOrigins).AllowAnyHeader().AllowAnyMethod();
+        }
+        // Sin orígenes configurados (ej. si Cors__AllowedOrigins no se definió en
+        // producción), la política no permite ningún origen -falla de forma segura
+        // en vez de abrir CORS por accidente.
+    });
+});
+
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
@@ -108,6 +132,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors(FrontendCorsPolicy);
 
 app.UseAuthentication();
 app.UseAuthorization();
