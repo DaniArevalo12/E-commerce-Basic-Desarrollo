@@ -1,0 +1,27 @@
+# --- Secretos / entorno ---
+.env
+*.local.env
+
+# --- Node / Angular / Ionic ---
+mobile/node_modules/
+mobile/www/
+mobile/.angular/
+mobile/dist/
+mobile/platforms/
+mobile/plugins/
+mobile/.idea/
+mobile/npm-debug.log*
+
+# --- .NET ---
+backend/**/bin/
+backend/**/obj/
+backend/**/*.user
+
+# --- APK generado ---
+*.apk
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
