@@ -1,23 +1,44 @@
-.placeholder {
+.state-message {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  min-height: 70vh;
+  min-height: 60vh;
+  gap: 8px;
 
   ion-icon {
-    font-size: 64px;
+    font-size: 48px;
     color: var(--ion-color-medium);
-    margin-bottom: 12px;
-  }
-
-  h2 {
-    margin: 0 0 4px;
   }
 
   p {
     color: var(--ion-color-medium);
+    margin: 0 0 8px;
+  }
+}
+
+.product-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+
+  .description {
+    color: var(--ion-color-medium);
+    font-size: 0.9rem;
+    margin: 0 0 8px;
+  }
+
+  .price {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ion-color-primary);
     margin: 0;
   }
 }

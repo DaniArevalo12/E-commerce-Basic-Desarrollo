@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 
 import { PointsPage } from './points.page';
@@ -12,7 +11,7 @@ import { PointsPageRoutingModule } from './points-routing.module';
  * dependencias de Angular en la logica de calculo.
  */
 @NgModule({
-  imports: [CommonModule, FormsModule, IonicModule, PointsPageRoutingModule],
+  imports: [CommonModule, IonicModule, PointsPageRoutingModule],
   declarations: [PointsPage],
 })
 export class PointsPageModule {}
