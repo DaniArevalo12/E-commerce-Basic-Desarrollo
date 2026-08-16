@@ -1,5 +1,14 @@
+using System.Text;
+using GrupoMerpes.Api.Configuration;
 using GrupoMerpes.Api.Data;
+using GrupoMerpes.Api.Entities;
+using GrupoMerpes.Api.Middleware;
+using GrupoMerpes.Api.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,7 +17,30 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    // Permite al evaluador introducir el JWT en Swagger UI (boton "Authorize") y
+    // ejecutar endpoints protegidos sin salir de la documentacion.
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Pegar unicamente el token JWT (sin el prefijo 'Bearer ', Swagger lo agrega solo)."
+    });
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 // La connection string nunca esta hardcodeada: viene de appsettings (dev local) o de
 // las variables de entorno ConnectionStrings__DefaultConnection que inyecta Docker
@@ -19,7 +51,54 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// --- Autenticacion basica (sin ASP.NET Identity completo) ---
+// PasswordHasher<AppUser> es el mismo algoritmo (PBKDF2 + salt) que usa Identity,
+// pero sin IdentityDbContext, UserManager ni SignInManager: nuestro modelo sigue
+// siendo AppUser + AppDbContext tal como se construyeron en Stage 2.
+builder.Services.AddScoped<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
+builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
+
+var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+    ?? throw new InvalidOperationException("La seccion de configuracion 'Jwt' no esta presente.");
+
+if (string.IsNullOrWhiteSpace(jwtOptions.Key))
+{
+    // Falla rapido y explicito al arrancar en vez de emitir tokens con una clave
+    // vacia/insegura. La clave real llega por Jwt__Key (env var / .env), nunca
+    // hardcodeada en este archivo.
+    throw new InvalidOperationException(
+        "Jwt:Key no esta configurada. Define la variable de entorno Jwt__Key (ver .env.example).");
+}
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        // Evita el remapeo automatico de "sub" -> ClaimTypes.NameIdentifier que hace
+        // JwtSecurityTokenHandler por defecto: los claims se leen tal como se
+        // emitieron (JwtRegisteredClaimNames.Sub), sin sorpresas.
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtOptions.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwtOptions.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Key)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+    });
+
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -30,8 +109,13 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
 app.Run();
+
+// Necesario para que WebApplicationFactory<Program> (tests de integracion) pueda
+// referenciar este entry point de top-level statements.
+public partial class Program { }
