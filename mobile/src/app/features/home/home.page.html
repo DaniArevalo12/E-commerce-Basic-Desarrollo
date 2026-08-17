@@ -6,13 +6,21 @@
 
 <ion-content [fullscreen]="true" class="ion-padding">
   <div class="hero">
-    <p class="greeting" *ngIf="currentUser$ | async as user">
+    <p class="greeting" *ngIf="currentUser$ | async as user; else guestLinks">
       Hola, {{ user.name }}
       <button type="button" class="logout-link" (click)="logout()">Cerrar sesión</button>
     </p>
+    <ng-template #guestLinks>
+      <p class="auth-links">
+        <a routerLink="/auth/login">Iniciar sesión</a> · <a routerLink="/auth/register">Registrarme</a>
+      </p>
+    </ng-template>
 
     <h1>Merpes Shop</h1>
     <p>Compra fácil, rápida y segura.</p>
     <ion-button expand="block" routerLink="/products">Ver productos</ion-button>
+    <ion-button expand="block" fill="outline" routerLink="/cart">Ver carrito</ion-button>
+    <ion-button expand="block" fill="outline" routerLink="/orders">Mis pedidos</ion-button>
+    <ion-button expand="block" fill="clear" routerLink="/points">Simulador de puntos</ion-button>
   </div>
 </ion-content>

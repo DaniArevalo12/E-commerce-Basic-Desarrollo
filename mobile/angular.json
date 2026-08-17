@@ -72,7 +72,8 @@
                   "with": "src/environments/environment.android.ts"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "baseHref": "./"
             },
             "ci": {
               "progress": false
